@@ -1,0 +1,712 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { Users, BookOpen, MapPin, Video, Share2, CheckCircle, Calendar, MessageCircle, ChevronDown, Menu, X, Globe, Award } from 'lucide-react';
+
+// Словарь переводов
+const translations = {
+  ru: {
+    nav: ['Главная', 'Показатели', 'Онлайн', 'Офлайн', 'Отзывы'],
+    hero_badge: 'Отчет о реализации • Сентябрь-Ноябрь 2025',
+    hero_title: <>Расширение возможностей <br className="hidden md:block" /><span className="text-blue-600">Гражданского Общества</span></>,
+    hero_desc: 'Укрепление институционального потенциала, развитие инклюзии и защита прав через комплексное онлайн и офлайн обучение в Узбекистане.',
+    btn_results: 'Смотреть результаты',
+    btn_offline: 'Офлайн тренинг',
+    kpi_title: 'Ключевые индикаторы',
+    kpi_subtitle: 'Основные количественные достижения проекта в цифрах',
+    stats: {
+      users: 'Участников (Онлайн)',
+      courses: 'Завершено курсов',
+      regions: 'Регионов охвата',
+      days: 'Дней интенсива'
+    },
+    online_badge: 'Онлайн обучение',
+    online_title: 'Платформа StudyUz',
+    online_desc: '6 модулей были адаптированы для онлайн-платформы. Наибольший интерес вызвали темы гендерного равенства и изменения климата.',
+    online_stats: [
+      '106 зарегистрированных участников',
+      '65 участников завершили 2+ модуля',
+      '47 участников на вебинарах'
+    ],
+    geo_title: 'География участников',
+    progress_title: 'Прогресс обучения по модулям',
+    modules: {
+      m1: 'Модуль 1: Гендер',
+      m2: 'Модуль 2: Климат',
+      m3: 'Модуль 3: Данные',
+      m5: 'Модуль 5: Право',
+      m6: 'Модуль 6: Решения',
+      m7: 'Модуль 7: Медиа'
+    },
+    regions: {
+      fergana: 'Фергана',
+      karakalpak: 'Каракалпакстан',
+      kashkadarya: 'Кашкадарья'
+    },
+    chart_labels: {
+      assigned: 'Назначено',
+      completed: 'Завершено'
+    },
+    offline_badge: 'Офлайн интенсив',
+    offline_title: 'Тренинг в Чимгане',
+    offline_desc: '5 дней погружения, нетворкинга и практической работы. 10–15 ноября 2025 года, Гостиница «Layner».',
+    offline_features: {
+      prog_title: 'Комплексная программа',
+      prog_desc: 'Участники изучили 7 ключевых модулей: от гендерного бюджетирования до медиаграмотности и цифровой безопасности.',
+      res_title: 'Практические результаты',
+      res_desc: 'Разработаны черновые варианты проектных заявок, определены SMART-цели и составлены бюджеты проектов.',
+      media_title: 'Медиа освещение',
+      media_desc: 'Создан полный пакет медиа-контента: 6 экспертных интервью, 5 историй успеха участников и ежедневные фотоотчеты.'
+    },
+    checklist_title: 'Коммуникационный чек-лист',
+    checklist_items: [
+      'Видео-интервью с экспертами',
+      'Интервью с участниками',
+      'Посты в соцсетях',
+      'Итоговое видео',
+      'Фотоотчеты'
+    ],
+    status_done: 'Выполнено',
+    status_daily: 'Ежедневно',
+    reviews_title: 'Голоса участников',
+    footer_about: 'О проекте',
+    footer_about_text: 'Проект реализуется движением «Yuksalish» в партнерстве с Фондом имени Конрада Аденауэра при финансовой поддержке Европейского Союза.',
+    footer_contacts: 'Контакты',
+    footer_modules: 'Модули',
+    footer_rights: '© 2025 Движение Yuksalish. Все права защищены.',
+    quotes: [
+      { text: "Экологические проблемы наиболее актуальны в нашем регионе, и этот тренинг помог понять их глубже.", role: "Экосан, Кашкадарья" },
+      { text: "Гражданский сектор — это мост между народом и государством. Будущее за профессиональными ННО.", role: "Общество соц. защиты" },
+      { text: "Важно говорить о гендерном равенстве не только среди женщин, но и вовлекать мужчин в диалог.", role: "Ассоциация женщин аграриев" }
+    ]
+  },
+  uz: {
+    nav: ['Asosiy', 'Ko\'rsatkichlar', 'Onlayn', 'Oflayn', 'Fikrlar'],
+    hero_badge: 'Amalgam oshirish hisoboti • Sentabr-Noyabr 2025',
+    hero_title: <>Imkoniyatlarni kengaytirish: <br className="hidden md:block" /><span className="text-blue-600">Fuqarolik Jamiyati</span></>,
+    hero_desc: 'O\'zbekistonda kompleks onlayn va oflayn ta\'lim orqali institutsional salohiyatni mustahkamlash, inklyuziyani rivojlantirish va huquqlarni himoya qilish.',
+    btn_results: 'Natijalarni ko\'rish',
+    btn_offline: 'Oflayn trening',
+    kpi_title: 'Asosiy ko\'rsatkichlar',
+    kpi_subtitle: 'Loyihaning asosiy miqdoriy yutuqlari raqamlarda',
+    stats: {
+      users: 'Ishtirokchilar (Onlayn)',
+      courses: 'Tugatilgan kurslar',
+      regions: 'Qamrab olingan hududlar',
+      days: 'Intensiv kunlar'
+    },
+    online_badge: 'Onlayn ta\'lim',
+    online_title: 'StudyUz platformasi',
+    online_desc: '6 ta modul onlayn platforma uchun moslashtirildi. Gender tengligi va iqlim o\'zgarishi mavzulari eng katta qiziqish uyg\'otdi.',
+    online_stats: [
+      '106 ro\'yxatdan o\'tgan ishtirokchi',
+      '65 ishtirokchi 2+ modulni tugatdi',
+      '47 ishtirokchi vebinarlarda'
+    ],
+    geo_title: 'Ishtirokchilar geografiyasi',
+    progress_title: 'Modullar bo\'yicha o\'zlashtirish',
+    modules: {
+      m1: 'Modul 1: Gender',
+      m2: 'Modul 2: Iqlim',
+      m3: 'Modul 3: Ma\'lumotlar',
+      m5: 'Modul 5: Huquq',
+      m6: 'Modul 6: Qarorlar',
+      m7: 'Modul 7: Media'
+    },
+    regions: {
+      fergana: 'Farg\'ona',
+      karakalpak: 'Qoraqalpog\'iston',
+      kashkadarya: 'Qashqadaryo'
+    },
+    chart_labels: {
+      assigned: 'Belgilangan',
+      completed: 'Tugatilgan'
+    },
+    offline_badge: 'Oflayn intensiv',
+    offline_title: 'Chimyon treningi',
+    offline_desc: '5 kunlik chuqur o\'rganish, netvorking va amaliy ishlar. 10–15 noyabr 2025, «Layner» mehmonxonasi.',
+    offline_features: {
+      prog_title: 'Kompleks dastur',
+      prog_desc: 'Ishtirokchilar 7 ta asosiy modulni o\'rganishdi: gender byudjetlashtirishdan tortib media savodxonlik va raqamli xavfsizlikkacha.',
+      res_title: 'Amaliy natijalar',
+      res_desc: 'Loyiha arizalarining qoralama variantlari ishlab chiqildi, SMART-maqsadlar belgilandi va byudjetlar tuzildi.',
+      media_title: 'Media yoritish',
+      media_desc: 'Media-kontentning to\'liq to\'plami yaratildi: 6 ekspert intervyusi, ishtirokchilarning 5 muvaffaqiyat tarixi va kunlik fotohisobotlar.'
+    },
+    checklist_title: 'Kommunikatsiya ro\'yxati',
+    checklist_items: [
+      'Ekspertlar bilan video-intervyu',
+      'Ishtirokchilar bilan intervyu',
+      'Ijtimoiy tarmoqlarda postlar',
+      'Yakuniy video',
+      'Fotohisobotlar'
+    ],
+    status_done: 'Bajarildi',
+    status_daily: 'Har kuni',
+    reviews_title: 'Ishtirokchilar fikrlari',
+    footer_about: 'Loyiha haqida',
+    footer_about_text: 'Loyiha «Yuksalish» harakati tomonidan Konrad Adenauer jamg\'armasi bilan hamkorlikda Yevropa Ittifoqi moliyaviy ko\'magida amalga oshirilmoqda.',
+    footer_contacts: 'Aloqa',
+    footer_modules: 'Modullar',
+    footer_rights: '© 2025 Yuksalish Harakati. Barcha huquqlar himoyalangan.',
+    quotes: [
+      { text: "Ekologik muammolar bizning hududimizda eng dolzarb hisoblanadi va bu trening ularni chuqurroq tushunishga yordam berdi.", role: "Ekosan, Qashqadaryo" },
+      { text: "Fuqarolik sektori — bu xalq va davlat o'rtasidagi ko'prikdir. Kelajak professional NNTlar qo'lida.", role: "Ijtimoiy himoya jamiyati" },
+      { text: "Gender tengligi haqida nafaqat ayollar, balki erkaklar bilan ham gaplashish va ularni muloqotga jalb qilish muhim.", role: "Agrar soha ayollari uyushmasi" }
+    ]
+  },
+  en: {
+    nav: ['Home', 'KPIs', 'Online', 'Offline', 'Reviews'],
+    hero_badge: 'Implementation Report • September-November 2025',
+    hero_title: <>Empowering <br className="hidden md:block" /><span className="text-blue-600">Civil Society</span></>,
+    hero_desc: 'Strengthening institutional capacity, promoting inclusion, and protecting rights through comprehensive online and offline training in Uzbekistan.',
+    btn_results: 'View Results',
+    btn_offline: 'Offline Training',
+    kpi_title: 'Key Indicators',
+    kpi_subtitle: 'Key quantitative achievements of the project in figures',
+    stats: {
+      users: 'Participants (Online)',
+      courses: 'Completed Courses',
+      regions: 'Covered Regions',
+      days: 'Intensive Days'
+    },
+    online_badge: 'Online Training',
+    online_title: 'StudyUz Platform',
+    online_desc: '6 modules were adapted for the online platform. Gender equality and climate change topics attracted the most interest.',
+    online_stats: [
+      '106 registered participants',
+      '65 participants completed 2+ modules',
+      '47 participants in webinars'
+    ],
+    geo_title: 'Participant Geography',
+    progress_title: 'Module Progress',
+    modules: {
+      m1: 'Module 1: Gender',
+      m2: 'Module 2: Climate',
+      m3: 'Module 3: Data',
+      m5: 'Module 5: Law',
+      m6: 'Module 6: Decisions',
+      m7: 'Module 7: Media'
+    },
+    regions: {
+      fergana: 'Fergana',
+      karakalpak: 'Karakalpakstan',
+      kashkadarya: 'Kashkadarya'
+    },
+    chart_labels: {
+      assigned: 'Assigned',
+      completed: 'Completed'
+    },
+    offline_badge: 'Offline Intensive',
+    offline_title: 'Training in Chimgan',
+    offline_desc: '5 days of immersion, networking, and practical work. November 10–15, 2025, Layner Hotel.',
+    offline_features: {
+      prog_title: 'Comprehensive Program',
+      prog_desc: 'Participants studied 7 key modules: from gender budgeting to media literacy and digital security.',
+      res_title: 'Practical Results',
+      res_desc: 'Draft project applications were developed, SMART goals defined, and project budgets created.',
+      media_title: 'Media Coverage',
+      media_desc: 'A full media content package was created: 6 expert interviews, 5 participant success stories, and daily photo reports.'
+    },
+    checklist_title: 'Communication Checklist',
+    checklist_items: [
+      'Video interviews with experts',
+      'Interviews with participants',
+      'Social media posts',
+      'Final video',
+      'Photo reports'
+    ],
+    status_done: 'Done',
+    status_daily: 'Daily',
+    reviews_title: 'Participant Voices',
+    footer_about: 'About Project',
+    footer_about_text: 'The project is implemented by the "Yuksalish" movement in partnership with the Konrad Adenauer Foundation with financial support from the European Union.',
+    footer_contacts: 'Contacts',
+    footer_modules: 'Modules',
+    footer_rights: '© 2025 Yuksalish Movement. All rights reserved.',
+    quotes: [
+      { text: "Environmental issues are most relevant in our region, and this training helped to understand them deeper.", role: "Ecosan, Kashkadarya" },
+      { text: "The civil sector is a bridge between the people and the state. The future belongs to professional NGOs.", role: "Social Protection Society" },
+      { text: "It is important to talk about gender equality not only among women but also to involve men in the dialogue.", role: "Association of Agrarian Women" }
+    ]
+  },
+  kaa: {
+    nav: ['Bas bet', 'Kórsetkishler', 'Onlayn', 'Oflayn', 'Pikirler'],
+    hero_badge: 'Ámelge asırıw esabatı • Sentyabr-Noyabr 2025',
+    hero_title: <>Múmkinshiliklerdi keńeytiw: <br className="hidden md:block" /><span className="text-blue-600">Puqaralıq Jám iyeti</span></>,
+    hero_desc: 'Ózbekstanda kompleks onlayn hám oflayn oqıw arqalı institucionallıq potencialdı bekkemlew, inklyuziyanı rawajlandırıw hám huqıqlardı qorǵaw.',
+    btn_results: 'Nátiyjelerdi kóriw',
+    btn_offline: 'Oflayn trening',
+    kpi_title: 'Tiykarǵı kórsetkishler',
+    kpi_subtitle: 'Joybar jetiskenlikleri sanlarda',
+    stats: {
+      users: 'Qatnasıwshılar (Onlayn)',
+      courses: 'Tamamlanǵan kurslar',
+      regions: 'Qamtıp alınǵan aymaqlar',
+      days: 'Intensiv kúnler'
+    },
+    online_badge: 'Onlayn oqıw',
+    online_title: 'StudyUz platforması',
+    online_desc: '6 modul onlayn platforma ushın maslastırıldı. Gender teńligi hám klimat ózgerisi temaları eń úlken qızıǵıwshılıq oyattı.',
+    online_stats: [
+      '106 dizimnen ótken qatnasıwshı',
+      '65 qatnasıwshı 2+ moduldı tamamladı',
+      '47 qatnasıwshı vebinarlarda'
+    ],
+    geo_title: 'Qatnasıwshılar geografiyası',
+    progress_title: 'Modullar boyınsha ózlestiriw',
+    modules: {
+      m1: 'Modul 1: Gender',
+      m2: 'Modul 2: Klimat',
+      m3: 'Modul 3: Maǵlıwmatlar',
+      m5: 'Modul 5: Huqıq',
+      m6: 'Modul 6: Qararlar',
+      m7: 'Modul 7: Media'
+    },
+    regions: {
+      fergana: 'Ferǵana',
+      karakalpak: 'Qaraqalpaqstan',
+      kashkadarya: 'Qashqadarya'
+    },
+    chart_labels: {
+      assigned: 'Belgilengen',
+      completed: 'Tamamlanǵan'
+    },
+    offline_badge: 'Oflayn intensiv',
+    offline_title: 'Shımgan treningi',
+    offline_desc: '5 kúnlik shuqır úyreniw, netvorking hám ámeliy jumıslar. 10–15 noyabr 2025, «Layner» miymanxanası.',
+    offline_features: {
+      prog_title: 'Kompleks dástúr',
+      prog_desc: 'Qatnasıwshılar 7 tiykarǵı moduldı úyrendi: gender byudjetlestiriwden baslap media sawatxanlıq hám sanlı qáwipsizlikke shekem.',
+      res_title: 'Ámeliy nátiyjeler',
+      res_desc: 'Joybar arızalarınıń qaralama variantları islep shıǵıldı, SMART-maqsetler belgilendi hám byudjetler dúzildi.',
+      media_title: 'Media jaqıtan sáwleleniw',
+      media_desc: 'Media-kontenttiń tolıq toplamı jaratıldı: 6 ekspert intervyusi, qatnasıwshılardıń 5 tabıs tariyxı hám kúnlik fotosúwretler.'
+    },
+    checklist_title: 'Kommunikaciya dizimi',
+    checklist_items: [
+      'Ekspertler menen video-intervyu',
+      'Qatnasıwshılar menen intervyu',
+      'Sociallıq tarmaqlarda postlar',
+      'Juwmaqlawshı video',
+      'Fotoesabatlar'
+    ],
+    status_done: 'Orınlandı',
+    status_daily: 'Hár kúni',
+    reviews_title: 'Qatnasıwshılar pikirleri',
+    footer_about: 'Joybar haqqında',
+    footer_about_text: 'Joybar «Yuksalish» háreketi tárepinen Konrad Adenauer fondı menen sheriklikte Evropa Awqamı finanslıq kómeginde ámelge asırılmaqta.',
+    footer_contacts: 'Baylanıs',
+    footer_modules: 'Modullar',
+    footer_rights: '© 2025 Yuksalish Háreketi. Barlıq huqıqlar qorǵalǵan.',
+    quotes: [
+      { text: "Ekologiyalıq mashqalalar biziń aymaǵımızda eń áhmiyetli esaplanadı hám bul trening olardı shuqır túsiniwge járdem berdi.", role: "Ekosan, Qashqadarya" },
+      { text: "Puqaralıq sektorı — bul xalıq hám mámleket ortasındaǵı kópir. Keleshek professional NNOlar qolında.", role: "Sociallıq qorǵaw jámiyeti" },
+      { text: "Gender teńligi haqqında tek hayallar emes, bálkim erkekler menen de sóylesiw hám olardı muloqatqa tartıw zárúr.", role: "Agrar taraw hayalları awqamı" }
+    ]
+  }
+};
+
+const ProjectLandingPage = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [lang, setLang] = useState('ru'); // Default language
+
+  const t = useMemo(() => translations[lang], [lang]);
+
+  // Эффект для тени навбара при скролле
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Динамические данные для графиков на основе выбранного языка
+  const onlineModuleData = useMemo(() => [
+    { name: t.modules.m1, assigned: 123, completed: 62 },
+    { name: t.modules.m2, assigned: 92, completed: 45 },
+    { name: t.modules.m3, assigned: 80, completed: 35 },
+    { name: t.modules.m5, assigned: 85, completed: 35 },
+    { name: t.modules.m6, assigned: 85, completed: 31 },
+    { name: t.modules.m7, assigned: 81, completed: 25 },
+  ], [t]);
+
+  const regionData = useMemo(() => [
+    { name: t.regions.fergana, value: 52 },
+    { name: t.regions.karakalpak, value: 38 },
+    { name: t.regions.kashkadarya, value: 34 },
+  ], [t]);
+
+  const COLORS = ['#3B82F6', '#10B981', '#F59E0B'];
+
+  const scrollToSection = (id) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+      setIsMenuOpen(false);
+    }
+  };
+
+  const LanguageSelector = ({ mobile = false }) => (
+    <div className={`flex ${mobile ? 'flex-col space-y-2 mt-4' : 'items-center space-x-1'}`}>
+      {[
+        { code: 'ru', label: 'RU' },
+        { code: 'uz', label: 'UZ' },
+        { code: 'en', label: 'EN' },
+        { code: 'kaa', label: 'KAA' }
+      ].map((l) => (
+        <button
+          key={l.code}
+          onClick={() => setLang(l.code)}
+          className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
+            lang === l.code 
+              ? 'bg-blue-600 text-white shadow-md' 
+              : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
+          } ${mobile ? 'w-full text-center py-2' : ''}`}
+        >
+          {l.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen font-sans text-slate-800 bg-white selection:bg-blue-100">
+      
+      {/* Навигация */}
+      <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'bg-white/95 backdrop-blur-sm shadow-md py-2' : 'bg-transparent py-4'}`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center space-x-2">
+              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">Y</div>
+              <span className={`text-xl font-bold ${scrolled ? 'text-slate-800' : 'text-slate-900'}`}>Yuksalish <span className="font-normal text-slate-500">Project</span></span>
+            </div>
+            
+            {/* Desktop Menu */}
+            <div className="hidden md:flex items-center space-x-8">
+              {t.nav.map((item, idx) => (
+                <button 
+                  key={idx}
+                  onClick={() => scrollToSection(['hero', 'kpi', 'online', 'offline', 'reviews'][idx])}
+                  className="text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors"
+                >
+                  {item}
+                </button>
+              ))}
+              <div className="border-l pl-6 border-slate-200">
+                <LanguageSelector />
+              </div>
+            </div>
+
+            {/* Mobile Menu Button */}
+            <div className="md:hidden">
+              <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="p-2 text-slate-600">
+                {isMenuOpen ? <X /> : <Menu />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Menu */}
+        {isMenuOpen && (
+          <div className="md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg">
+            <div className="px-4 pt-2 pb-6 space-y-2">
+              {t.nav.map((item, idx) => (
+                <button 
+                  key={idx}
+                  onClick={() => scrollToSection(['hero', 'kpi', 'online', 'offline', 'reviews'][idx])}
+                  className="block w-full text-left px-3 py-3 text-base font-medium text-slate-600 hover:bg-gray-50 rounded-lg"
+                >
+                  {item}
+                </button>
+              ))}
+              <div className="pt-4 border-t border-gray-100">
+                <p className="text-xs text-center text-slate-400 font-semibold mb-2">LANGUAGE / ЯЗЫК</p>
+                <LanguageSelector mobile={true} />
+              </div>
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {/* Hero Section */}
+      <section id="hero" className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-white -z-10"></div>
+        <div className="absolute top-0 right-0 w-1/3 h-full bg-blue-100/30 skew-x-12 transform origin-top translate-x-20"></div>
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <span className="inline-block px-4 py-1.5 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold mb-6 animate-fade-in-up">
+            {t.hero_badge}
+          </span>
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight mb-6 leading-tight">
+            {t.hero_title}
+          </h1>
+          <p className="max-w-2xl mx-auto text-lg md:text-xl text-slate-600 mb-10">
+            {t.hero_desc}
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center gap-4">
+            <button onClick={() => scrollToSection('kpi')} className="px-8 py-4 bg-blue-600 text-white rounded-xl font-semibold shadow-lg hover:bg-blue-700 transition-transform transform hover:-translate-y-1 flex items-center justify-center">
+              {t.btn_results}
+              <ChevronDown className="ml-2 w-5 h-5" />
+            </button>
+            <button onClick={() => scrollToSection('offline')} className="px-8 py-4 bg-white text-slate-700 border border-slate-200 rounded-xl font-semibold hover:bg-gray-50 transition-colors flex items-center justify-center">
+              {t.btn_offline}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* KPI Section */}
+      <section id="kpi" className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-slate-900">{t.kpi_title}</h2>
+            <p className="mt-4 text-slate-500">{t.kpi_subtitle}</p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {[
+              { icon: Users, label: t.stats.users, value: "124", color: "text-blue-600", bg: "bg-blue-50" },
+              { icon: CheckCircle, label: t.stats.courses, value: "233", color: "text-green-600", bg: "bg-green-50" },
+              { icon: MapPin, label: t.stats.regions, value: "3", color: "text-purple-600", bg: "bg-purple-50" },
+              { icon: Calendar, label: t.stats.days, value: "5", color: "text-orange-600", bg: "bg-orange-50" }
+            ].map((stat, idx) => (
+              <div key={idx} className="p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow bg-white">
+                <div className={`w-12 h-12 ${stat.bg} rounded-xl flex items-center justify-center mb-4`}>
+                  <stat.icon className={`w-6 h-6 ${stat.color}`} />
+                </div>
+                <p className="text-slate-500 text-sm font-medium">{stat.label}</p>
+                <p className="text-3xl font-bold text-slate-900 mt-1">{stat.value}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Online Training Section */}
+      <section id="online" className="py-20 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row gap-16 items-start">
+            <div className="lg:w-1/3">
+              <span className="text-blue-600 font-semibold tracking-wider uppercase text-sm">{t.online_badge}</span>
+              <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mt-2 mb-6">{t.online_title}</h2>
+              <p className="text-slate-600 mb-6 leading-relaxed">
+                {t.online_desc}
+              </p>
+              <div className="space-y-4">
+                <div className="flex items-center">
+                  <div className="w-2 h-2 rounded-full bg-blue-500 mr-3"></div>
+                  <span className="text-slate-700 font-medium">{t.online_stats[0]}</span>
+                </div>
+                <div className="flex items-center">
+                  <div className="w-2 h-2 rounded-full bg-green-500 mr-3"></div>
+                  <span className="text-slate-700 font-medium">{t.online_stats[1]}</span>
+                </div>
+                <div className="flex items-center">
+                  <div className="w-2 h-2 rounded-full bg-orange-500 mr-3"></div>
+                  <span className="text-slate-700 font-medium">{t.online_stats[2]}</span>
+                </div>
+              </div>
+
+              <div className="mt-8 p-6 bg-white rounded-xl border border-gray-100 shadow-sm">
+                <h4 className="font-semibold text-slate-800 mb-4">{t.geo_title}</h4>
+                <div className="h-48 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={regionData}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={40}
+                        outerRadius={60}
+                        paddingAngle={5}
+                        dataKey="value"
+                      >
+                        {regionData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                      <Legend verticalAlign="bottom" height={36}/>
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:w-2/3 w-full bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+              <h3 className="text-xl font-bold text-slate-800 mb-6">{t.progress_title}</h3>
+              <div className="h-96">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={onlineModuleData}
+                    margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
+                    barSize={40}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                    <XAxis 
+                      dataKey="name" 
+                      tick={{fontSize: 12, fill: '#64748b'}} 
+                      axisLine={false} 
+                      tickLine={false}
+                      dy={10}
+                    />
+                    <YAxis 
+                      axisLine={false} 
+                      tickLine={false} 
+                      tick={{fontSize: 12, fill: '#64748b'}} 
+                    />
+                    <Tooltip 
+                      cursor={{fill: '#f8fafc'}}
+                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }} 
+                    />
+                    <Legend wrapperStyle={{paddingTop: '20px'}}/>
+                    <Bar dataKey="assigned" name={t.chart_labels.assigned} fill="#e2e8f0" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="completed" name={t.chart_labels.completed} fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Offline Training Section */}
+      <section id="offline" className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <span className="text-orange-600 font-semibold tracking-wider uppercase text-sm">{t.offline_badge}</span>
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mt-2">{t.offline_title}</h2>
+            <p className="mt-4 text-slate-600">
+              {t.offline_desc}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div className="space-y-8">
+              <div className="flex gap-4">
+                <div className="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600">
+                  <Globe className="w-6 h-6" />
+                </div>
+                <div>
+                  <h4 className="text-xl font-bold text-slate-900">{t.offline_features.prog_title}</h4>
+                  <p className="text-slate-600 mt-2">
+                    {t.offline_features.prog_desc}
+                  </p>
+                </div>
+              </div>
+              
+              <div className="flex gap-4">
+                <div className="flex-shrink-0 w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center text-purple-600">
+                  <Award className="w-6 h-6" />
+                </div>
+                <div>
+                  <h4 className="text-xl font-bold text-slate-900">{t.offline_features.res_title}</h4>
+                  <p className="text-slate-600 mt-2">
+                    {t.offline_features.res_desc}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <div className="flex-shrink-0 w-12 h-12 bg-pink-100 rounded-full flex items-center justify-center text-pink-600">
+                  <Video className="w-6 h-6" />
+                </div>
+                <div>
+                  <h4 className="text-xl font-bold text-slate-900">{t.offline_features.media_title}</h4>
+                  <p className="text-slate-600 mt-2">
+                    {t.offline_features.media_desc}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-slate-50 rounded-2xl p-8 border border-slate-100">
+              <h3 className="font-bold text-lg text-slate-800 mb-6">{t.checklist_title}</h3>
+              <div className="space-y-4">
+                {t.checklist_items.map((label, idx) => {
+                   const counts = ['6/6', '5/5', '5/5', '1/1', t.status_daily];
+                   const status = t.status_done;
+                   return (
+                    <div key={idx} className="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm">
+                      <span className="text-slate-700 font-medium">{label}</span>
+                      <div className="flex items-center space-x-3">
+                        <span className="text-slate-400 text-sm">{counts[idx]}</span>
+                        <CheckCircle className="w-5 h-5 text-green-500" />
+                      </div>
+                    </div>
+                   );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section id="reviews" className="py-20 bg-blue-600 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold text-center mb-16">{t.reviews_title}</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {t.quotes.map((quote, idx) => {
+              const authors = [
+                "Мадина Орипова",
+                "Юлдуз Каххарова",
+                "Мухтарама Тешабоева"
+              ];
+              // Translating authors is tricky, keeping them static for now as they are names
+              return (
+                <div key={idx} className="bg-blue-700 p-8 rounded-2xl relative">
+                  <MessageCircle className="w-10 h-10 text-blue-400 opacity-50 absolute top-6 right-6" />
+                  <p className="text-blue-50 text-lg leading-relaxed mb-6 italic">"{quote.text}"</p>
+                  <div>
+                    <p className="font-bold text-white">{authors[idx]}</p>
+                    <p className="text-blue-300 text-sm">{quote.role}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+            <div>
+              <h5 className="text-white font-bold text-lg mb-4">{t.footer_about}</h5>
+              <p className="text-sm leading-relaxed">
+                {t.footer_about_text}
+              </p>
+            </div>
+            <div>
+              <h5 className="text-white font-bold text-lg mb-4">{t.footer_contacts}</h5>
+              <ul className="space-y-2 text-sm">
+                <li>Ташкент, Узбекистан</li>
+                <li>info@yuksalish.uz</li>
+                <li>www.yuksalish.uz</li>
+              </ul>
+            </div>
+            <div>
+              <h5 className="text-white font-bold text-lg mb-4">{t.footer_modules}</h5>
+              <div className="flex flex-wrap gap-2">
+                {[t.modules.m1, t.modules.m2, t.modules.m7, t.modules.m5, t.modules.m3].map((tag, i) => (
+                  <span key={i} className="px-3 py-1 bg-slate-800 rounded-full text-xs hover:bg-slate-700 cursor-default transition-colors">
+                    {tag.split(':')[1] || tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="pt-8 border-t border-slate-800 text-center text-xs">
+            {t.footer_rights}
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default ProjectLandingPage;
